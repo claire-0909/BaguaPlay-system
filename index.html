@@ -309,7 +309,7 @@
 
     <!-- 輸入框 -->
     <section class="input-card">
-      <textarea id="numberInput" maxlength="140" placeholder="請輸入象數，例如：77777618180039。可直接貼上數字，使用 0 或 . 代表零。"></textarea>
+      <textarea id="numberInput" maxlength="140" placeholder="請輸入象數，例如：77777618180039。可直接貼上數字，使用 . 代表停頓。"></textarea>
 
       <div class="input-bottom">
         <button class="clear-text" onclick="clearInput()">清除輸入 ×</button>
@@ -520,9 +520,7 @@
 
       count.textContent = value.length;
 
-      display.textContent = value
-        ? value.replace(/\./g, "0")
-        : "尚未輸入";
+      display.textContent = value || "尚未輸入";
 
       if (isPlaying) stopPlay();
     });
@@ -541,17 +539,16 @@
       input.dispatchEvent(new Event("input"));
     }
 
-    function getSpeechText() {
+    function getSpeechText(text) {
       const map = {
         "0": "零", "1": "一", "2": "二", "3": "三",
         "4": "四", "5": "五", "6": "六", "7": "七",
         "8": "八", "9": "九"
       };
 
-      return input.value
-        .replace(/\./g, "0")
+      return text
         .split("")
-        .map(n => map[n] || "")
+        .map(n => n === "." ? "." : (map[n] || ""))
         .join("");
     }
 
@@ -596,8 +593,8 @@
       }
     }
 
-    function startPlay() {
-      if (!getSpeechText()) {
+    async function startPlay() {
+      if (!input.value) {
         status.textContent = "請先輸入數字！";
         input.focus();
         return;
@@ -611,56 +608,74 @@
       setPlayButton(true);
       status.textContent = "正在高速循環唸誦…";
 
-      function cycle() {
-        if (!isPlaying || token !== playToken) return;
-
-        const text = getSpeechText();
-        if (!text) {
-          stopPlay();
-          return;
-        }
-
-        const chunks = text.match(/.{1,20}/g) || [text];
-        let index = 0;
-
-        function next() {
-          if (!isPlaying || token !== playToken) return;
-
-          if (index >= chunks.length) {
-            setTimeout(cycle, 40);
+      function speak(text) {
+        return new Promise((resolve, reject) => {
+          if (!text) {
+            resolve();
             return;
           }
 
-          const utter = new SpeechSynthesisUtterance(chunks[index]);
-
+          const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "zh-TW";
           utter.rate = Number(speed.value);
           utter.pitch = 0.9;
           utter.volume = 1;
 
-          utter.onend = () => {
-            if (isPlaying && token === playToken) {
-              index++;
-              next();
-            }
-          };
-
-          utter.onerror = () => {
-            if (token === playToken) {
-              stopPlay();
-              status.textContent = "語音播放發生錯誤，請重新試聽。";
-            }
-          };
+          utter.onend = resolve;
+          utter.onerror = reject;
 
           speechSynthesis.speak(utter);
-        }
-
-        next();
+        });
       }
 
-      speechSynthesis.cancel();
-      speechSynthesis.resume();
-      cycle();
+      function pause(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      const numberMap = {
+        "0": "零", "1": "一", "2": "二", "3": "三",
+        "4": "四", "5": "五", "6": "六", "7": "七",
+        "8": "八", "9": "九"
+      };
+
+      try {
+        while (isPlaying && token === playToken) {
+
+          // 以句點切分唸誦區段
+          const sections = input.value.split(".");
+
+          for (let i = 0; i < sections.length; i++) {
+
+            if (!isPlaying || token !== playToken) return;
+
+            const digits = sections[i];
+
+            // 每段最多20個字，避免語音引擎卡住
+            for (let j = 0; j < digits.length; j += 20) {
+
+              if (!isPlaying || token !== playToken) return;
+
+              const chunk = digits
+                .slice(j, j + 20)
+                .split("")
+                .map(n => numberMap[n] || "")
+                .join("");
+
+              await speak(chunk);
+            }
+
+            // 每遇到一個句點，停頓0.4秒
+            if (i < sections.length - 1) {
+              await pause(400);
+            }
+          }
+        }
+      } catch (error) {
+        if (token === playToken) {
+          stopPlay();
+          status.textContent = "語音播放發生錯誤";
+        }
+      }
     }
 
     function stopPlay() {
