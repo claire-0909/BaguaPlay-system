@@ -1,0 +1,675 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>象數助念器</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px 40px;
+    background: #f3f4f7;
+    color: #171717;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+
+.app {
+    width: 100%;
+    max-width: 680px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin: 10px 0 24px;
+}
+
+.header h1 {
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+.header p {
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 2px;
+    margin-top: 9px;
+}
+
+/* 輸入區 */
+.input-card {
+    background: white;
+    border-radius: 17px;
+    padding: 15px 18px 9px;
+    box-shadow: 0 4px 18px #00000008;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 115px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    font-family: inherit;
+    font-size: 21px;
+    line-height: 1.65;
+    color: #333;
+}
+
+textarea::placeholder {
+    color: #c3c7cf;
+}
+
+.input-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.clear-text {
+    border: none;
+    background: none;
+    color: #398362;
+    cursor: pointer;
+    padding: 7px;
+}
+
+/* 八卦卡片 */
+.bagua-card {
+    background: white;
+    border-radius: 27px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px #0000000c;
+}
+
+.bagua-area {
+    width: 100%;
+    padding: 12px;
+}
+
+.bagua-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gua-group {
+    fill: #000;
+    stroke: #000;
+    cursor: default;
+}
+
+.gua-number {
+    font-family: Arial, sans-serif;
+    font-size: 39px;
+    font-weight: 500;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+
+/* 太極外圈 */
+.taiji-outline {
+    fill: white;
+    stroke: black;
+    stroke-width: 3;
+}
+
+/* 綠色數字顯示 */
+.number-display {
+    background: #398360;
+    color: white;
+    min-height: 112px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.display-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    opacity: .7;
+    margin-bottom: 9px;
+}
+
+.display-number {
+    font-size: 34px;
+    letter-spacing: 5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* 播放狀態 */
+.play-status {
+    margin-top: 17px;
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+/* 功能控制 */
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 5px;
+    padding: 20px 0 15px;
+}
+
+.tool {
+    border: none;
+    background: none;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    min-width: 52px;
+}
+
+.tool svg {
+    width: 27px;
+    height: 27px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.play-btn {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #21845e;
+    border: none;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 12px #21845e33;
+    transition: .2s;
+}
+
+.play-btn:active {
+    transform: scale(.94);
+}
+
+.play-btn.playing {
+    background: #bd5757;
+}
+
+.play-btn svg {
+    width: 35px;
+    height: 35px;
+    fill: currentColor;
+}
+
+/* 進階設定 */
+.settings {
+    background: white;
+    border-radius: 17px;
+    padding: 19px;
+    margin-top: 12px;
+    box-shadow: 0 3px 15px #00000006;
+}
+
+.settings-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.speed-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #21845e;
+}
+
+.speed-marks {
+    display: flex;
+    justify-content: space-between;
+    color: #aaa;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.hint {
+    text-align: center;
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 20px 0;
+}
+
+@media(max-width: 400px) {
+    body { padding: 15px 12px 30px; }
+    .header h1 { font-size: 24px; }
+    textarea { font-size: 19px; }
+    .display-number { font-size: 28px; }
+    .play-btn { width: 67px; height: 67px; }
+    .tool { font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header class="header">
+        <h1>象數助念器</h1>
+        <p>數字輸入・八卦顯象・循環唸誦</p>
+    </header>
+
+    <!-- 輸入框 -->
+    <section class="input-card">
+        <textarea
+            id="numberInput"
+            maxlength="140"
+            placeholder="請輸入象數，例如：77777618180039。可直接貼上數字，使用 0 或 . 代表零。"
+        ></textarea>
+
+        <div class="input-bottom">
+            <button class="clear-text" onclick="clearInput()">清除輸入 ×</button>
+            <span><span id="count">0</span>/140</span>
+        </div>
+    </section>
+
+    <!-- 八卦主視覺 -->
+    <section class="bagua-card">
+
+        <div class="bagua-area">
+
+            <svg class="bagua-svg" viewBox="0 0 500 500"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <!-- 太極 -->
+                <circle cx="250" cy="250" r="102"
+                        class="taiji-outline"/>
+
+                <path d="
+                    M250 148
+                    A102 102 0 0 1 250 352
+                    A51 51 0 0 1 250 250
+                    A51 51 0 0 0 250 148
+                    Z"
+                    fill="black"/>
+
+                <circle cx="250" cy="199" r="12" fill="white"/>
+                <circle cx="250" cy="301" r="12" fill="black"/>
+
+                <!-- 八卦：實線、斷線 -->
+                <g id="trigrams"></g>
+
+            </svg>
+
+        </div>
+
+        <!-- 數字顯示 -->
+        <div class="number-display">
+            <div class="display-label">目前輸入的象數</div>
+            <div class="display-number" id="displayNumber">
+                尚未輸入
+            </div>
+        </div>
+
+    </section>
+
+    <div class="play-status" id="status">
+        等待輸入數字
+    </div>
+
+    <!-- 操作列 -->
+    <div class="controls">
+
+        <button class="tool" onclick="testVoice()">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 5h11l5 5v10H4z"/>
+                <path d="M14 5v5h6M8 14h8M8 17h8"/>
+            </svg>
+            <span>試聽</span>
+        </button>
+
+        <button class="tool" onclick="undoInput()">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+            <span>刪除</span>
+        </button>
+
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">
+            <svg id="playIcon" viewBox="0 0 24 24">
+                <path d="M6 3L20 12L6 21Z"/>
+            </svg>
+        </button>
+
+        <button class="tool" onclick="stopPlay()">
+            <svg viewBox="0 0 24 24">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+            </svg>
+            <span>停止</span>
+        </button>
+
+        <button class="tool" onclick="clearInput()">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/>
+                <path d="M10 11v5M14 11v5"/>
+            </svg>
+            <span>清空</span>
+        </button>
+
+    </div>
+
+    <!-- 語速設定 -->
+    <section class="settings">
+        <div class="settings-title">唸誦設定</div>
+
+        <div class="speed-info">
+            <span>語音播放速度</span>
+            <strong id="speedValue">3.0 倍</strong>
+        </div>
+
+        <input type="range" id="speed"
+               min="0.8" max="3" step="0.1" value="3">
+
+        <div class="speed-marks">
+            <span>0.8 倍</span>
+            <span>一般速度</span>
+            <span>3.0 倍</span>
+        </div>
+    </section>
+
+    <div class="hint">
+        輸入數字後按下中央播放鍵，即可開始循環唸誦。<br>
+        支援直接貼上數字，最多輸入 140 位。
+    </div>
+
+</div>
+
+<script>
+// ============================
+// 八卦圖形
+// ============================
+
+const trigramData = [
+    // 數字、位置、旋轉角度、三條爻（由上而下）
+    {n:1, x:250, y:75,  a:0,   lines:[1,1,1]},
+    {n:5, x:365, y:135, a:45,  lines:[1,0,1]},
+    {n:6, x:425, y:250, a:90,  lines:[1,0,1]},
+    {n:7, x:365, y:365, a:135, lines:[1,1,0]},
+    {n:8, x:250, y:425, a:180, lines:[0,0,0]},
+    {n:4, x:135, y:365, a:225, lines:[1,0,0]},
+    {n:3, x:75,  y:250, a:270, lines:[0,1,0]},
+    {n:2, x:135, y:135, a:315, lines:[0,0,1]}
+];
+
+const svgNS = "http://www.w3.org/2000/svg";
+const trigramRoot = document.getElementById("trigrams");
+
+function makeSVG(tag, attrs) {
+    const el = document.createElementNS(svgNS, tag);
+    Object.entries(attrs).forEach(([k,v]) => {
+        el.setAttribute(k,v);
+    });
+    return el;
+}
+
+trigramData.forEach(item => {
+    const group = makeSVG("g", {
+        transform:`translate(${item.x} ${item.y}) rotate(${item.a})`,
+        class:"gua-group"
+    });
+
+    // 數字
+    const number = makeSVG("text", {
+        x:0,
+        y:-54,
+        class:"gua-number"
+    });
+    number.textContent = item.n;
+    group.appendChild(number);
+
+    // 三條爻線
+    item.lines.forEach((solid,index) => {
+        const y = -17 + index * 17;
+
+        if (solid) {
+            group.appendChild(makeSVG("rect", {
+                x:-31, y:y-5, width:62, height:10, rx:2
+            }));
+        } else {
+            group.appendChild(makeSVG("rect", {
+                x:-31, y:y-5, width:25, height:10, rx:2
+            }));
+            group.appendChild(makeSVG("rect", {
+                x:6, y:y-5, width:25, height:10, rx:2
+            }));
+        }
+    });
+
+    trigramRoot.appendChild(group);
+});
+
+// ============================
+// 輸入功能
+// ============================
+
+const input = document.getElementById("numberInput");
+const display = document.getElementById("displayNumber");
+const count = document.getElementById("count");
+const status = document.getElementById("status");
+
+input.addEventListener("input", () => {
+    const value = input.value.replace(/[^\d.]/g, "");
+    input.value = value;
+
+    count.textContent = value.length;
+
+    display.textContent = value
+        ? value.replace(/\./g, "0")
+        : "尚未輸入";
+
+    if (isPlaying) stopPlay();
+});
+
+function clearInput() {
+    stopPlay();
+    input.value = "";
+    count.textContent = "0";
+    display.textContent = "尚未輸入";
+    status.textContent = "等待輸入數字";
+}
+
+function undoInput() {
+    stopPlay();
+    input.value = input.value.slice(0,-1);
+    input.dispatchEvent(new Event("input"));
+}
+
+function getSpeechText() {
+    const map = {
+        "0":"零", "1":"一", "2":"二", "3":"三",
+        "4":"四", "5":"五", "6":"六", "7":"七",
+        "8":"八", "9":"九"
+    };
+
+    return input.value
+        .replace(/\./g,"0")
+        .split("")
+        .map(n => map[n] || "")
+        .join("");
+}
+
+// ============================
+// 語速
+// ============================
+
+const speed = document.getElementById("speed");
+
+speed.addEventListener("input", () => {
+    document.getElementById("speedValue").textContent =
+        Number(speed.value).toFixed(1) + " 倍";
+});
+
+// ============================
+// 語音播放
+// ============================
+
+let isPlaying = false;
+let playToken = 0;
+
+function setPlayButton(playing) {
+    const btn = document.getElementById("playBtn");
+    const icon = document.getElementById("playIcon");
+
+    if (playing) {
+        btn.classList.add("playing");
+        icon.innerHTML =
+            '<rect x="5" y="3" width="5" height="18"/>' +
+            '<rect x="14" y="3" width="5" height="18"/>';
+    } else {
+        btn.classList.remove("playing");
+        icon.innerHTML = '<path d="M6 3L20 12L6 21Z"/>';
+    }
+}
+
+function togglePlay() {
+    if (isPlaying) {
+        stopPlay();
+    } else {
+        startPlay();
+    }
+}
+
+function startPlay() {
+    if (!getSpeechText()) {
+        status.textContent = "請先輸入數字！";
+        input.focus();
+        return;
+    }
+
+    stopPlay();
+
+    isPlaying = true;
+    const token = ++playToken;
+
+    setPlayButton(true);
+    status.textContent = "正在高速循環唸誦…";
+
+    function cycle() {
+        if (!isPlaying || token !== playToken) return;
+
+        const text = getSpeechText();
+        if (!text) {
+            stopPlay();
+            return;
+        }
+
+        const chunks = text.match(/.{1,20}/g) || [text];
+        let index = 0;
+
+        function next() {
+            if (!isPlaying || token !== playToken) return;
+
+            if (index >= chunks.length) {
+                setTimeout(cycle, 40);
+                return;
+            }
+
+            const utter = new SpeechSynthesisUtterance(chunks[index]);
+
+            utter.lang = "zh-TW";
+            utter.rate = Number(speed.value);
+            utter.pitch = 0.9;
+            utter.volume = 1;
+
+            utter.onend = () => {
+                if (isPlaying && token === playToken) {
+                    index++;
+                    next();
+                }
+            };
+
+            utter.onerror = () => {
+                if (token === playToken) {
+                    stopPlay();
+                    status.textContent = "語音播放發生錯誤，請重新試聽。";
+                }
+            };
+
+            speechSynthesis.speak(utter);
+        }
+
+        next();
+    }
+
+    speechSynthesis.cancel();
+    speechSynthesis.resume();
+    cycle();
+}
+
+function stopPlay() {
+    isPlaying = false;
+    playToken++;
+    speechSynthesis.cancel();
+    setPlayButton(false);
+
+    status.textContent = "播放已停止";
+}
+
+function testVoice() {
+    stopPlay();
+
+    setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(
+            "一二三四五六七八九零，語音測試"
+        );
+
+        utter.lang = "zh-TW";
+        utter.rate = 1.5;
+        utter.volume = 1;
+
+        utter.onend = () => {
+            status.textContent = "語音測試完成";
+        };
+
+        utter.onerror = () => {
+            status.textContent = "語音測試失敗，請檢查瀏覽器語音設定";
+        };
+
+        speechSynthesis.speak(utter);
+        status.textContent = "正在測試語音…";
+    },150);
+}
+</script>
+
+</body>
+</html>
